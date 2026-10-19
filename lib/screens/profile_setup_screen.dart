@@ -55,9 +55,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   Future<void> _loadInitialData() async {
     try {
-      final palette = await _auth.getColorPalette();
-      if (mounted && palette.isNotEmpty) {
-        setState(() => _palette = palette);
+      final paletteRes = await _auth.getColorPalette();
+      if (mounted && paletteRes.colors.isNotEmpty) {
+        setState(() => _palette = paletteRes.colors);
       }
     } catch (_) {}
 

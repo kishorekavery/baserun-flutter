@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:run_to_claim/models/auth_models.dart';
+import 'package:run_to_claim/models/enums.dart';
 import 'package:run_to_claim/services/api_client.dart';
 import 'package:run_to_claim/services/auth_service.dart';
 
@@ -83,7 +84,8 @@ void main() {
       late Map<String, dynamic> capturedBody;
 
       final mockClient = MockClient((request) async {
-        if (request.url.path == '/auth/register') {
+        if (request.url.path == '/auth/register' ||
+            request.url.path == '/api/v1/bases/register') {
           capturedBody = jsonDecode(request.body) as Map<String, dynamic>;
           return http.Response(
             jsonEncode({
@@ -103,11 +105,13 @@ void main() {
       final authService = AuthService(apiClient: apiClient);
 
       final result = await authService.register(
-        username: 'runner_pro',
-        email: 'runner@example.com',
-        password: 'Password123',
-        confirmPassword: 'Password123',
-        firstName: 'Runner',
+        RegisterRequest(
+          username: 'runner_pro',
+          email: 'runner@example.com',
+          password: 'Password123',
+          confirmPassword: 'Password123',
+          firstName: 'Runner',
+        ),
       );
 
       expect(capturedBody['username'], 'runner_pro');
@@ -173,10 +177,12 @@ void main() {
       final authService = AuthService(apiClient: apiClient);
 
       final result = await authService.socialLogin(
-        provider: 'google',
-        token: 'oauth_token_123',
-        email: 'alex@google.com',
-        name: 'Alex Runner',
+        SocialLoginRequest(
+          provider: SocialProvider.google,
+          token: 'oauth_token_123',
+          email: 'alex@google.com',
+          name: 'Alex Runner',
+        ),
       );
 
       expect(capturedBody['provider'], 'google');

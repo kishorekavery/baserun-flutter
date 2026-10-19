@@ -1,8 +1,11 @@
+import '../api/api_config.dart' as api_cfg;
+
 class ApiConfig {
   ApiConfig._();
 
-  // FastAPI base URL.
-  static const String baseUrl = 'http://127.0.0.1:8000';
+  // FastAPI base URL (dynamically resolves from .env or ApiConfig)
+  static String get baseUrl => api_cfg.ApiConfig.baseUrl;
+
 
   // Screen 1: App Config & Splash
   static const String appConfigPath = '/api/v1/app/config';

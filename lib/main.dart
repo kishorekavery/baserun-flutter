@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'api/api_config.dart';
 import 'app_theme.dart';
 import 'models/app_models.dart';
 import 'screens/auth_screen.dart';
@@ -12,8 +13,9 @@ import 'screens/territory_claimed_screen.dart';
 import 'screens/territory_details_screen.dart';
 import 'screens/welcome_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ApiConfig.init();
   runApp(const RunToClaimApp());
 }
 

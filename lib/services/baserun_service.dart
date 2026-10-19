@@ -136,7 +136,7 @@ class BaseRunService {
     try {
       final res = await _api.post(
         ApiConfig.startRunPath,
-        {'user_id': '1', 'title': title},
+        body: {'user_id': '1', 'title': title},
         authenticated: true,
       );
       return StartRunResponseModel.fromJson(res);
@@ -176,7 +176,7 @@ class BaseRunService {
     try {
       final res = await _api.post(
         ApiConfig.finishRunPath(activityId),
-        {'steps': 6982, 'calories': 412, 'elevation_gain_m': 12.0},
+        body: {'steps': 6982, 'calories': 412, 'elevation_gain_m': 12.0},
         authenticated: true,
       );
       return RunSummaryModel.fromJson(res);
@@ -207,7 +207,7 @@ class BaseRunService {
     try {
       final res = await _api.post(
         ApiConfig.claimTerritoryPath,
-        {
+        body: {
           'activity_id': activityId,
           if (territoryName != null) 'territory_name': territoryName,
         },

@@ -2,6 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
+import '../models/enums.dart';
+import '../models/login_request.dart';
+import '../models/register_request.dart';
+import '../models/social_login_request.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../widgets/app_button.dart';
@@ -150,17 +154,23 @@ class _AuthScreenState extends State<AuthScreen> {
         }
 
         await _auth.register(
-          username: _usernameController.text,
-          email: _emailController.text,
-          password: _passwordController.text,
-          confirmPassword: _confirmPasswordController.text,
-          firstName: firstName,
-          lastName: lastName,
+          RegisterRequest(
+            username: _usernameController.text.trim(),
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+            confirmPassword: _confirmPasswordController.text,
+            firstName: firstName,
+            lastName: lastName,
+          ),
         );
       } else {
+        final id = _identifierController.text.trim();
         await _auth.login(
-          identifier: _identifierController.text,
-          password: _passwordController.text,
+          LoginRequest(
+            username: id.contains('@') ? null : id,
+            email: id.contains('@') ? id : null,
+            password: _passwordController.text,
+          ),
         );
       }
 
@@ -193,10 +203,12 @@ class _AuthScreenState extends State<AuthScreen> {
       final dummyName = provider == 'google' ? 'Google Runner' : 'Apple Runner';
 
       await _auth.socialLogin(
-        provider: provider,
-        token: dummyToken,
-        email: dummyEmail,
-        name: dummyName,
+        SocialLoginRequest(
+          provider: provider == 'google' ? SocialProvider.google : SocialProvider.apple,
+          token: dummyToken,
+          email: dummyEmail,
+          name: dummyName,
+        ),
       );
 
       if (!mounted) return;
