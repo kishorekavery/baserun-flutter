@@ -20,7 +20,7 @@ class _RunInProgressScreenState extends State<RunInProgressScreen> {
   Timer? _timer;
   int _seconds = 1938; // 32:18 initial or start from 0
   double _distance = 5.21;
-  String _pace = "6'11\"";
+  final String _pace = "6'11\"";
   bool _isPaused = false;
   bool _isLocked = false;
   double _routeProgress = 0.85;
@@ -128,8 +128,8 @@ class _RunInProgressScreenState extends State<RunInProgressScreen> {
                         color: const Color(0xFF16253B),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Row(
-                        children: const [
+                      child: const Row(
+                        children: [
                           Text(
                             'GPS',
                             style: TextStyle(

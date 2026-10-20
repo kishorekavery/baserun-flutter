@@ -105,7 +105,7 @@ void main() {
       final authService = AuthService(apiClient: apiClient);
 
       final result = await authService.register(
-        RegisterRequest(
+        const RegisterRequest(
           username: 'runner_pro',
           email: 'runner@example.com',
           password: 'Password123',
@@ -177,7 +177,7 @@ void main() {
       final authService = AuthService(apiClient: apiClient);
 
       final result = await authService.socialLogin(
-        SocialLoginRequest(
+        const SocialLoginRequest(
           provider: SocialProvider.google,
           token: 'oauth_token_123',
           email: 'alex@google.com',

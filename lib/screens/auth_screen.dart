@@ -47,6 +47,21 @@ class _AuthScreenState extends State<AuthScreen> {
   bool get _isRegister => widget.mode == AuthMode.register;
 
   @override
+  void initState() {
+    super.initState();
+    if (!_isRegister) {
+      _identifierController.text = 'speedy_alex';
+      _passwordController.text = 'Runner123!';
+    } else {
+      _usernameController.text = 'speedy_alex';
+      _fullNameController.text = 'Alex Morgan';
+      _emailController.text = 'alex.runner@example.com';
+      _passwordController.text = 'Runner123!';
+      _confirmPasswordController.text = 'Runner123!';
+    }
+  }
+
+  @override
   void dispose() {
     _debounceTimer?.cancel();
     _identifierController.dispose();
@@ -199,7 +214,7 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       // Screen 2: Social Login (Google or Apple)
       final dummyToken = 'oauth_${provider}_${DateTime.now().millisecondsSinceEpoch}';
-      final dummyEmail = 'runner_${provider}_${DateTime.now().millisecondsSinceEpoch % 10000}@${provider}.com';
+      final dummyEmail = 'runner_${provider}_${DateTime.now().millisecondsSinceEpoch % 10000}@$provider.com';
       final dummyName = provider == 'google' ? 'Google Runner' : 'Apple Runner';
 
       await _auth.socialLogin(
@@ -401,8 +416,8 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                           if (!_isRegister) ...[
                             const SizedBox(height: 20),
-                            Row(
-                              children: const [
+                            const Row(
+                              children: [
                                 Expanded(child: Divider(color: AppTheme.border)),
                                 Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 12),

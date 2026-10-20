@@ -443,8 +443,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(color: const Color(0xFFA5D6A7)),
                               ),
-                              child: Row(
-                                children: const [
+                              child: const Row(
+                                children: [
                                   Icon(
                                     Icons.check_circle,
                                     color: Color(0xFF16794B),

@@ -111,11 +111,11 @@ class _OsmTurfMapState extends State<OsmTurfMap> {
         ],
       ),
       // 2. Chennai Runners - Central Territory
-      _Zone(
+      const _Zone(
         id: 2,
         name: 'Chennai Runners',
-        color: const Color(0xFFE91E63),
-        points: const [
+        color: Color(0xFFE91E63),
+        points: [
           LatLng(13.0600, 80.2520),
           LatLng(13.0750, 80.2560),
           LatLng(13.0720, 80.2750),
@@ -123,11 +123,11 @@ class _OsmTurfMapState extends State<OsmTurfMap> {
         ],
       ),
       // 3. Marina Striders - Foreshore Coast
-      _Zone(
+      const _Zone(
         id: 3,
         name: 'Marina Striders',
-        color: const Color(0xFF00B0FF),
-        points: const [
+        color: Color(0xFF00B0FF),
+        points: [
           LatLng(13.0300, 80.2760),
           LatLng(13.0500, 80.2790),
           LatLng(13.0480, 80.2890),
@@ -135,11 +135,11 @@ class _OsmTurfMapState extends State<OsmTurfMap> {
         ],
       ),
       // 4. Anna Nagar Central
-      _Zone(
+      const _Zone(
         id: 4,
         name: 'Anna Nagar Central',
-        color: const Color(0xFFFF9100),
-        points: const [
+        color: Color(0xFFFF9100),
+        points: [
           LatLng(13.0800, 80.2080),
           LatLng(13.0960, 80.2120),
           LatLng(13.0930, 80.2280),
@@ -147,11 +147,11 @@ class _OsmTurfMapState extends State<OsmTurfMap> {
         ],
       ),
       // 5. Beach Crew - Besant Nagar
-      _Zone(
+      const _Zone(
         id: 5,
         name: 'Beach Crew',
-        color: const Color(0xFF76FF03),
-        points: const [
+        color: Color(0xFF76FF03),
+        points: [
           LatLng(12.9950, 80.2660),
           LatLng(13.0150, 80.2690),
           LatLng(13.0130, 80.2780),
@@ -239,10 +239,10 @@ class _OsmTurfMapState extends State<OsmTurfMap> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: widget.userColor, width: 1.2),
           ),
-          child: Row(
+          child: const Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
+            children: [
               Icon(Icons.workspace_premium, color: Color(0xFFFFD700), size: 16),
               SizedBox(width: 4),
               Flexible(

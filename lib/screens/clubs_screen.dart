@@ -249,11 +249,11 @@ class _ClubsScreenState extends State<ClubsScreen> {
                 )
               else ...[
                 // Table Header: #  Member  Territories  KM
-                Padding(
+                const Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   child: Row(
-                    children: const [
+                    children: [
                       SizedBox(
                         width: 28,
                         child: Text(

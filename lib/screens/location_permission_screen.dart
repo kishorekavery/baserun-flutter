@@ -62,8 +62,8 @@ class _LocationPermissionScreenState extends State<LocationPermissionScreen> {
                   Container(
                     width: 68,
                     height: 68,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE0F7FA),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFE0F7FA),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(

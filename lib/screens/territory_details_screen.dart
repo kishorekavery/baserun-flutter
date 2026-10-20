@@ -150,10 +150,10 @@ class _TerritoryDetailsScreenState extends State<TerritoryDetailsScreen> {
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(
+                    const CircleAvatar(
                       radius: 20,
-                      backgroundColor: const Color(0xFF00E5FF),
-                      child: const Icon(Icons.person, color: Color(0xFF101828)),
+                      backgroundColor: Color(0xFF00E5FF),
+                      child: Icon(Icons.person, color: Color(0xFF101828)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
