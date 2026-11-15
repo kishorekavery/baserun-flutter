@@ -3,10 +3,16 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:run_to_claim/models/auth_models.dart';
-import 'package:run_to_claim/models/enums.dart';
-import 'package:run_to_claim/services/api_client.dart';
-import 'package:run_to_claim/services/auth_service.dart';
+import 'package:run_to_claim/data/models/check_username_response.dart';
+import 'package:run_to_claim/data/models/color_palette_item.dart';
+import 'package:run_to_claim/data/models/identity_response.dart';
+import 'package:run_to_claim/data/models/login_response.dart';
+import 'package:run_to_claim/data/models/register_request.dart';
+import 'package:run_to_claim/data/models/register_response.dart';
+import 'package:run_to_claim/data/models/social_login_request.dart';
+import 'package:run_to_claim/data/models/enums.dart';
+import 'package:run_to_claim/data/api/api_client.dart';
+import 'package:run_to_claim/data/services/auth_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -68,12 +74,12 @@ void main() {
       expect(res.message, 'Identity updated successfully');
     });
 
-    test('ColorPaletteItemModel parses backend payload correctly', () {
+    test('ColorPaletteItem parses backend payload correctly', () {
       final json = {
         'name': 'Neon Cyan',
         'hex': '#00E5FF',
       };
-      final res = ColorPaletteItemModel.fromJson(json);
+      final res = ColorPaletteItem.fromJson(json);
       expect(res.name, 'Neon Cyan');
       expect(res.hex, '#00E5FF');
     });
@@ -193,7 +199,9 @@ void main() {
       expect(result.message, 'login successful');
     });
 
-    test('updateIdentity sends matching UpdateIdentityRequest to /users/identity', () async {
+    test(
+        'updateIdentity sends matching UpdateIdentityRequest to /users/identity',
+        () async {
       late Map<String, dynamic> capturedBody;
       late Uri capturedUri;
 

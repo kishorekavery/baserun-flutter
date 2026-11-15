@@ -1,6 +1,6 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:run_to_claim/api/api_config.dart';
+import 'package:run_to_claim/data/api/api_config.dart';
 
 void main() {
   group('ApiConfig and .env Changeability Tests', () {
@@ -37,7 +37,8 @@ void main() {
       expect(ApiConfig.environment, Environment.iosSimulator);
     });
 
-    test('ApiConfig.reset restores environment to local and clears custom url', () {
+    test('ApiConfig.reset restores environment to local and clears custom url',
+        () {
       ApiConfig.setBaseUrl('https://api.mycustombackend.com');
       expect(ApiConfig.baseUrl, 'https://api.mycustombackend.com');
 
@@ -49,14 +50,17 @@ void main() {
 
     test('Loads BACKEND_URL from dotenv content when initialized', () async {
       dotenv.loadFromString(
-          envString: 'BACKEND_URL=https://api.prod.baserun.com\nENVIRONMENT=custom\n');
+          envString:
+              'BACKEND_URL=https://api.prod.baserun.com\nENVIRONMENT=custom\n');
       await ApiConfig.init();
 
       expect(ApiConfig.baseUrl, 'https://api.prod.baserun.com');
       expect(ApiConfig.environment, Environment.custom);
     });
 
-    test('Loads ENVIRONMENT preset from dotenv when BACKEND_URL is not provided', () async {
+    test(
+        'Loads ENVIRONMENT preset from dotenv when BACKEND_URL is not provided',
+        () async {
       dotenv.loadFromString(envString: 'ENVIRONMENT=android_emulator\n');
       await ApiConfig.init();
 
@@ -78,6 +82,17 @@ void main() {
 
       expect(ApiConfig.baseUrl, 'https://baserun-backend-gamma.vercel.app');
       expect(ApiConfig.environment, Environment.custom);
+    });
+
+    test('ApiConfig provides Mapbox access token and supports dynamic update',
+        () async {
+      expect(ApiConfig.mapboxAccessToken, isA<String>());
+
+      ApiConfig.setMapboxAccessToken('pk.custom_mapbox_token');
+      expect(ApiConfig.mapboxAccessToken, 'pk.custom_mapbox_token');
+
+      ApiConfig.reset();
+      expect(ApiConfig.mapboxAccessToken, isNot('pk.custom_mapbox_token'));
     });
   });
 }

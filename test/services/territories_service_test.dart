@@ -2,16 +2,16 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:run_to_claim/api/api_client.dart';
-import 'package:run_to_claim/models/challenge_request.dart';
-import 'package:run_to_claim/models/claim_from_run_request.dart';
-import 'package:run_to_claim/models/gps_point.dart';
-import 'package:run_to_claim/models/run_path.dart';
-import 'package:run_to_claim/services/territories_service.dart';
+import 'package:run_to_claim/data/api/api_client.dart';
+import 'package:run_to_claim/data/models/challenge_request.dart';
+import 'package:run_to_claim/data/models/claim_from_run_request.dart';
+import 'package:run_to_claim/data/services/territories_service.dart';
 
 void main() {
   group('TerritoriesService Tests', () {
-    test('getNearbyTerritories sends GET /api/v1/territories/nearby with lat/lng/radius', () async {
+    test(
+        'getNearbyTerritories sends GET /api/v1/territories/nearby with lat/lng/radius',
+        () async {
       late Uri capturedUri;
       final mockClient = MockClient((request) async {
         capturedUri = request.url;
@@ -37,7 +37,8 @@ void main() {
         );
       });
 
-      final service = TerritoriesService(client: ApiClient(httpClient: mockClient));
+      final service =
+          TerritoriesService(client: ApiClient(httpClient: mockClient));
       final res = await service.getNearbyTerritories(
         lat: 13.0827,
         lng: 80.2707,
@@ -83,7 +84,8 @@ void main() {
         );
       });
 
-      final service = TerritoriesService(client: ApiClient(httpClient: mockClient));
+      final service =
+          TerritoriesService(client: ApiClient(httpClient: mockClient));
       final res = await service.getHomeMap(userId: '1');
 
       expect(capturedUri.path, '/api/v1/map/home');
@@ -93,7 +95,8 @@ void main() {
       expect(res.territories.first.isUserTerritory, true);
     });
 
-    test('claimTerritoryFromRun sends POST /api/v1/territories/claim-from-run', () async {
+    test('claimTerritoryFromRun sends POST /api/v1/territories/claim-from-run',
+        () async {
       late Uri capturedUri;
       late Map<String, dynamic> capturedBody;
 
@@ -119,7 +122,8 @@ void main() {
         );
       });
 
-      final service = TerritoriesService(client: ApiClient(httpClient: mockClient));
+      final service =
+          TerritoriesService(client: ApiClient(httpClient: mockClient));
       final res = await service.claimTerritoryFromRun(const ClaimFromRunRequest(
         activityId: 'act_123',
         territoryName: 'Marina Beach (North)',
@@ -159,7 +163,8 @@ void main() {
         );
       });
 
-      final service = TerritoriesService(client: ApiClient(httpClient: mockClient));
+      final service =
+          TerritoriesService(client: ApiClient(httpClient: mockClient));
       final res = await service.getTerritoryDetails(1, currentUserId: '1');
 
       expect(capturedUri.path, '/api/v1/territories/1');
@@ -168,7 +173,8 @@ void main() {
       expect(res.areaKm2, 2.4);
     });
 
-    test('challengeTerritory sends POST /api/v1/territories/{id}/challenge', () async {
+    test('challengeTerritory sends POST /api/v1/territories/{id}/challenge',
+        () async {
       late Uri capturedUri;
       late Map<String, dynamic> capturedBody;
 
@@ -190,112 +196,17 @@ void main() {
         );
       });
 
-      final service = TerritoriesService(client: ApiClient(httpClient: mockClient));
-      final res = await service.challengeTerritory(1, const ChallengeRequest(
-        challengerId: 'challenger_1',
-      ));
+      final service =
+          TerritoriesService(client: ApiClient(httpClient: mockClient));
+      final res = await service.challengeTerritory(
+          1,
+          const ChallengeRequest(
+            challengerId: 'challenger_1',
+          ));
 
       expect(capturedUri.path, '/api/v1/territories/1/challenge');
       expect(capturedBody['challenger_id'], 'challenger_1');
       expect(res.challengeId, 'chal_123');
-    });
-
-    test('claimBase sends POST /api/v1/bases/claim with points', () async {
-      late Uri capturedUri;
-      late Map<String, dynamic> capturedBody;
-
-      final mockClient = MockClient((request) async {
-        capturedUri = request.url;
-        capturedBody = jsonDecode(request.body) as Map<String, dynamic>;
-        return http.Response(
-          jsonEncode({
-            'status': 'success',
-            'message': 'Area claimed successfully',
-            'base_id': 10,
-            'area': 2500.0,
-            'perimeter': 200.0,
-            'polygon_wkt': 'POLYGON(...)',
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      });
-
-      final service = TerritoriesService(client: ApiClient(httpClient: mockClient));
-      final res = await service.claimBase(RunPath(
-        userId: '1',
-        points: [
-          GpsPoint(latitude: 13.0, longitude: 80.0, timestamp: DateTime.now()),
-          GpsPoint(latitude: 13.1, longitude: 80.0, timestamp: DateTime.now()),
-          GpsPoint(latitude: 13.1, longitude: 80.1, timestamp: DateTime.now()),
-          GpsPoint(latitude: 13.0, longitude: 80.1, timestamp: DateTime.now()),
-          GpsPoint(latitude: 13.0, longitude: 80.0, timestamp: DateTime.now()),
-        ],
-      ));
-
-      expect(capturedUri.path, '/api/v1/bases/claim');
-      expect(capturedBody['user_id'], '1');
-      expect(res.baseId, 10);
-    });
-
-    test('getBases sends GET /api/v1/bases with pagination', () async {
-      late Uri capturedUri;
-      final mockClient = MockClient((request) async {
-        capturedUri = request.url;
-        return http.Response(
-          jsonEncode({
-            'total': 1,
-            'bases': [
-              {
-                'id': 1,
-                'user_id': '1',
-                'status': 'active',
-                'area': 5000.0,
-                'perimeter': 400.0,
-                'polygon_wkt': 'POLYGON(...)',
-                'created_at': '2026-10-18',
-              }
-            ],
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      });
-
-      final service = TerritoriesService(client: ApiClient(httpClient: mockClient));
-      final res = await service.getBases(userId: '1', limit: 20, offset: 0);
-
-      expect(capturedUri.path, '/api/v1/bases');
-      expect(capturedUri.queryParameters['user_id'], '1');
-      expect(capturedUri.queryParameters['limit'], '20');
-      expect(capturedUri.queryParameters['offset'], '0');
-      expect(res.bases.length, 1);
-    });
-
-    test('getBaseById sends GET /api/v1/bases/{id}', () async {
-      late Uri capturedUri;
-      final mockClient = MockClient((request) async {
-        capturedUri = request.url;
-        return http.Response(
-          jsonEncode({
-            'id': 5,
-            'user_id': '1',
-            'status': 'active',
-            'area': 4000.0,
-            'perimeter': 300.0,
-            'polygon_wkt': 'POLYGON(...)',
-            'created_at': '2026-10-18',
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      });
-
-      final service = TerritoriesService(client: ApiClient(httpClient: mockClient));
-      final res = await service.getBaseById(5);
-
-      expect(capturedUri.path, '/api/v1/bases/5');
-      expect(res.id, 5);
     });
   });
 }

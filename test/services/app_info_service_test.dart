@@ -2,19 +2,20 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:run_to_claim/api/api_client.dart';
-import 'package:run_to_claim/services/app_info_service.dart';
+import 'package:run_to_claim/data/api/api_client.dart';
+import 'package:run_to_claim/data/services/app_info_service.dart';
 
 void main() {
   group('AppInfoService Tests', () {
-    test('getAppConfig sends GET /api/v1/app/config and parses response', () async {
+    test('getAppConfig sends GET /api/v1/app/config and parses response',
+        () async {
       late Uri capturedUri;
       final mockClient = MockClient((request) async {
         capturedUri = request.url;
         if (request.url.path == '/api/v1/app/config') {
           return http.Response(
             jsonEncode({
-              'app_name': 'Run to Claim',
+              'app_name': 'BASER',
               'tagline': 'YOUR RUN. YOUR TERRITORY. A BIGGER WORLD.',
               'version': '1.0.0',
               'active_season': 'Season 1: Coastal Turf Wars',
@@ -31,11 +32,13 @@ void main() {
       final res = await service.getAppConfig();
 
       expect(capturedUri.path, '/api/v1/app/config');
-      expect(res.appName, 'Run to Claim');
+      expect(res.appName, 'BASER');
       expect(res.activeSeason, 'Season 1: Coastal Turf Wars');
     });
 
-    test('getColorPalette sends GET /api/v1/app/color-palette and parses colors', () async {
+    test(
+        'getColorPalette sends GET /api/v1/app/color-palette and parses colors',
+        () async {
       late Uri capturedUri;
       final mockClient = MockClient((request) async {
         capturedUri = request.url;
