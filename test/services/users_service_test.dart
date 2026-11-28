@@ -2,14 +2,15 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:run_to_claim/api/api_client.dart';
-import 'package:run_to_claim/api/api_config.dart';
-import 'package:run_to_claim/models/update_identity_request.dart';
-import 'package:run_to_claim/services/users_service.dart';
+import 'package:run_to_claim/data/api/api_client.dart';
+import 'package:run_to_claim/data/api/api_config.dart';
+import 'package:run_to_claim/data/models/update_identity_request.dart';
+import 'package:run_to_claim/data/services/users_service.dart';
 
 void main() {
   group('UsersService Tests', () {
-    test('getCurrentUserProfile attaches Bearer token and returns profile', () async {
+    test('getCurrentUserProfile attaches Bearer token and returns profile',
+        () async {
       late Map<String, String> capturedHeaders;
       late Uri capturedUri;
 
@@ -50,7 +51,9 @@ void main() {
       expect(profile.totalKm, 76.2);
     });
 
-    test('getCurrentUserProfile throws 401 ApiException when no token is present', () async {
+    test(
+        'getCurrentUserProfile throws 401 ApiException when no token is present',
+        () async {
       final mockClient = MockClient((request) async {
         return http.Response('OK', 200);
       });
@@ -62,17 +65,20 @@ void main() {
 
       expect(
         () => service.getCurrentUserProfile(),
-        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 401)),
+        throwsA(
+            isA<ApiException>().having((e) => e.statusCode, 'statusCode', 401)),
       );
     });
 
-    test('updateIdentity validates hex color format before sending request', () async {
+    test('updateIdentity validates hex color format before sending request',
+        () async {
       final mockClient = MockClient((request) async {
         return http.Response('OK', 200);
       });
 
       final tokenStore = InMemoryTokenStore('valid_token');
-      final service = UsersService(client: ApiClient(httpClient: mockClient, tokenStore: tokenStore));
+      final service = UsersService(
+          client: ApiClient(httpClient: mockClient, tokenStore: tokenStore));
 
       // Invalid color format (missing #)
       expect(
@@ -80,7 +86,8 @@ void main() {
           username: 'runner1',
           territoryColor: '00E5FF',
         )),
-        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'validation_error')),
+        throwsA(isA<ApiException>()
+            .having((e) => e.code, 'code', 'validation_error')),
       );
 
       // Invalid color format (named string)
@@ -89,11 +96,13 @@ void main() {
           username: 'runner1',
           territoryColor: 'cyan',
         )),
-        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'validation_error')),
+        throwsA(isA<ApiException>()
+            .having((e) => e.code, 'code', 'validation_error')),
       );
     });
 
-    test('updateIdentity sends valid #RRGGBB payload with Bearer token', () async {
+    test('updateIdentity sends valid #RRGGBB payload with Bearer token',
+        () async {
       late Map<String, dynamic> capturedBody;
       late Map<String, String> capturedHeaders;
 
@@ -114,7 +123,8 @@ void main() {
       });
 
       final tokenStore = InMemoryTokenStore('valid_token');
-      final service = UsersService(client: ApiClient(httpClient: mockClient, tokenStore: tokenStore));
+      final service = UsersService(
+          client: ApiClient(httpClient: mockClient, tokenStore: tokenStore));
 
       final res = await service.updateIdentity(const UpdateIdentityRequest(
         username: 'speedy',
@@ -126,36 +136,6 @@ void main() {
       expect(capturedBody['username'], 'speedy');
       expect(capturedBody['territory_color'], '#76FF03');
       expect(res.territoryColor, '#76FF03');
-    });
-
-    test('getMyFullProfile sends GET /users/profile with Bearer token', () async {
-      late Uri capturedUri;
-      final mockClient = MockClient((request) async {
-        capturedUri = request.url;
-        return http.Response(
-          jsonEncode({
-            'id': 1,
-            'username': 'adventurer99',
-            'email': 'adventurer@example.com',
-            'first_name': 'Alex',
-            'avatar_url': '',
-            'city': 'Chennai',
-            'territory_color': '#00E5FF',
-            'total_territories': 2,
-            'total_km': 15.0,
-            'total_runs': 3,
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      });
-
-      final tokenStore = InMemoryTokenStore('valid_token');
-      final service = UsersService(client: ApiClient(httpClient: mockClient, tokenStore: tokenStore));
-      final res = await service.getMyFullProfile();
-
-      expect(capturedUri.path, '/users/profile');
-      expect(res.username, 'adventurer99');
     });
 
     test('getUserProfileById sends GET /users/{userId}/profile', () async {
@@ -253,7 +233,8 @@ void main() {
       expect(res.bases.length, 1);
     });
 
-    test('getUserAchievements sends GET /users/{userId}/achievements', () async {
+    test('getUserAchievements sends GET /users/{userId}/achievements',
+        () async {
       late Uri capturedUri;
       final mockClient = MockClient((request) async {
         capturedUri = request.url;
@@ -281,30 +262,6 @@ void main() {
 
       expect(capturedUri.path, '/users/1/achievements');
       expect(res.achievements.first.title, 'First Territory');
-    });
-
-    test('getUserStats sends GET /api/v1/bases/user/{userId}/stats', () async {
-      late Uri capturedUri;
-      final mockClient = MockClient((request) async {
-        capturedUri = request.url;
-        return http.Response(
-          jsonEncode({
-            'user_id': '1',
-            'total_bases': 5,
-            'total_area_sq_meters': 120000.5,
-            'total_perimeter_meters': 3450.2,
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      });
-
-      final service = UsersService(client: ApiClient(httpClient: mockClient));
-      final res = await service.getUserStats('1');
-
-      expect(capturedUri.path, '/api/v1/bases/user/1/stats');
-      expect(res.totalBases, 5);
-      expect(res.totalAreaSqMeters, 120000.5);
     });
   });
 }

@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:run_to_claim/api/api_client.dart';
-import 'package:run_to_claim/services/clubs_service.dart';
+import 'package:run_to_claim/data/api/api_client.dart';
+import 'package:run_to_claim/data/services/clubs_service.dart';
 
 void main() {
   group('ClubsService Tests', () {
@@ -94,7 +94,9 @@ void main() {
       expect(res.status, 'success');
     });
 
-    test('getClubLeaderboard sends GET /api/v1/clubs/{id}/leaderboard with current_user_id', () async {
+    test(
+        'getClubLeaderboard sends GET /api/v1/clubs/{id}/leaderboard with current_user_id',
+        () async {
       late Uri capturedUri;
       final mockClient = MockClient((request) async {
         capturedUri = request.url;
@@ -140,7 +142,8 @@ void main() {
       expect(res.leaderboard[1].isCurrentUser, true);
     });
 
-    test('getClubTerritories sends GET /api/v1/clubs/{id}/territories', () async {
+    test('getClubTerritories sends GET /api/v1/clubs/{id}/territories',
+        () async {
       late Uri capturedUri;
       final mockClient = MockClient((request) async {
         capturedUri = request.url;

@@ -1,87 +1,63 @@
 # BaseRun API Client SDK (Flutter / Dart)
 
-Production-grade, null-safe, testable Dart/Flutter API client SDK for the **Run to Claim (BaseRun)** platform. This SDK mirrors the backend API specification across all 12 mobile screens and routers.
+Production-grade, null-safe, testable Dart/Flutter API client SDK for the **BASER (BaseRun)** platform. This SDK mirrors the backend API specification across all 12 mobile screens and routers.
 
 ---
 
-## 1. Architecture & Deliverables Overview
+## 1. Architecture
 
 ```text
 lib/
-├── api/
-│   ├── api_config.dart          # Environment switch, URLs, TokenStore
-│   └── api_client.dart          # HTTP client, interceptor, alias redirect, ApiException
-├── models/
-│   ├── enums.dart               # SocialProvider, RunStatus, TerritoryStatus
-│   ├── app_config_response.dart
-│   ├── color_palette_item.dart
-│   ├── color_palette_response.dart
-│   ├── login_request.dart
-│   ├── login_response.dart
-│   ├── register_request.dart
-│   ├── register_response.dart
-│   ├── check_username_response.dart
-│   ├── social_login_request.dart
-│   ├── update_identity_request.dart
-│   ├── identity_response.dart
-│   ├── nearby_territory_item.dart
-│   ├── nearby_territories_response.dart
-│   ├── home_map_territory.dart
-│   ├── home_map_response.dart
-│   ├── start_run_request.dart
-│   ├── start_run_response.dart
-│   ├── gps_point.dart
-│   ├── location_batch.dart
-│   ├── telemetry_response.dart
-│   ├── run_control_response.dart
-│   ├── live_run_stats_response.dart
-│   ├── finish_run_request.dart
-│   ├── run_summary_response.dart
-│   ├── claim_from_run_request.dart
-│   ├── territory_claimed_response.dart
-│   ├── territory_detail_response.dart
-│   ├── challenge_request.dart
-│   ├── challenge_response.dart
-│   ├── club_item.dart
-│   ├── club_list_response.dart
-│   ├── club_leaderboard_member.dart
-│   ├── club_leaderboard_response.dart
-│   ├── join_club_response.dart
-│   ├── full_user_profile_response.dart
-│   ├── run_history_item.dart
-│   ├── run_history_response.dart
-│   ├── achievement_item.dart
-│   ├── achievements_response.dart
-│   ├── base_item.dart
-│   ├── base_list_response.dart
-│   ├── user_stats_response.dart
-│   ├── telemetry_point_item.dart
-│   ├── activity_telemetry_response.dart
-│   ├── claim_base_response.dart
-│   ├── run_path.dart
-│   ├── root_health_response.dart
-│   └── db_health_response.dart
-├── services/
-│   ├── app_info_service.dart     # Screen 1, 4 (config, color palette)
-│   ├── auth_service.dart         # Screen 2, 3 (login, register, check-username, social)
-│   ├── users_service.dart        # Screen 4, 12 (identity, profile, runs, achievements)
-│   ├── runs_service.dart         # Screen 6, 7, 8 (start, telemetry, live, finish)
-│   ├── territories_service.dart  # Screen 5, 6, 9, 10 (nearby, home map, claim, challenge)
-│   ├── clubs_service.dart        # Screen 11 (clubs, join, leaderboard, territories)
-│   └── health_service.dart       # Root & DB health checks
-test/
-└── services/
-    ├── api_config_env_test.dart
-    ├── app_info_service_test.dart
-    ├── auth_service_test.dart
-    ├── users_service_test.dart
-    ├── runs_service_test.dart
-    ├── territories_service_test.dart
-    ├── clubs_service_test.dart
-    └── health_service_test.dart
+├── main.dart                    # Loads .env, installs SecureTokenStore, runs the app
+├── app.dart                     # Routes (typed args), global 401 → login redirect
+├── core/
+│   ├── theme/app_theme.dart     # Light/dark palette, AppTheme.fromHex
+│   ├── utils/geo.dart           # WKT parsing, distance/area, run formatting
+│   └── widgets/                 # OsmTurfMap, bottom nav, buttons, error/empty states
+├── data/
+│   ├── api/                     # ApiConfig (env, TokenStore), ApiClient (timeouts, errors)
+│   ├── models/                  # Typed request/response models (match /openapi.json)
+│   └── services/                # One service per API area + device services
+│       ├── session_service.dart # Signed-in runner (GET /users/me), restore/sign-out
+│       ├── auth_service.dart    # login, register, check-username, logout
+│       ├── users_service.dart   # profile, identity, runs, territories, achievements
+│       ├── runs_service.dart    # start, telemetry, pause/resume, finish
+│       ├── territories_service.dart  # nearby, home map, claim, detail, challenge
+│       ├── clubs_service.dart   # list, join, leaderboard
+│       ├── friends_service.dart # search, requests, friends (spec: friends_api.md)
+│       ├── avatar_service.dart  # photo pick → crop → 512px JPEG → upload (spec: avatar_api.md)
+│       ├── notifications_service.dart, notification_center.dart  # feed + unread badge (spec: notifications_api.md)
+│       ├── device_location_service.dart  # permissions + GPS (Android foreground service)
+│       ├── route_proximity_service.dart  # pocket sensor + nearest-territory route
+│       ├── heading_service.dart # gyro + compass fusion for the map's direction beam
+│       └── pedometer_service.dart
+└── features/
+    ├── welcome/   auth/   location/   home/   clubs/   friends/   notifications/   profile/   territory/
+    └── run/
+        ├── run_tracker.dart     # GPS filtering, distance, loop closure, telemetry buffer
+        └── run_in_progress_screen.dart, run_summary_screen.dart, run_models.dart
 ```
 
----
+Screens talk to the backend only through the typed services; there is no mock
+or fallback data. Failures surface as retryable error states using
+`ApiException.userMessage`.
+
+### Run → claim flow
+
+1. `POST /api/v1/runs/start` (after location permission and a GPS fix).
+2. `RunTracker` accepts fixes with accuracy ≤ 30 m, ignores sub-3 m jitter and
+   >12 m/s jumps, excludes paused time, and buffers points to
+   `POST /runs/{id}/telemetry` every 10 s / 20 points (retried on failure).
+3. The loop closes once the runner has covered ≥ 300 m and returned within
+   50 m of the first fix (the server's claim rule; its `is_loop_closed`
+   verdict from telemetry/finish always wins).
+4. `POST /runs/{id}/finish` sends steps, active seconds, end position and all
+   points; the server computes distance/duration/pace. The summary offers
+   `POST /territories/claim-from-run` only for closed, unclaimed loops, and the
+   result screen handles `success`, `fortified`, `takeover` and
+   `challenge_failed`.
+5. Offline starts use a client-generated `act_…` id; the server creates the
+   run from the first telemetry batch or the finish call.
 
 ## 2. Environment Configuration & Backend URL (`.env`)
 
@@ -94,6 +70,7 @@ ENVIRONMENT=production
 ```
 
 ### Changing the Backend URL:
+
 - **Active Vercel Cloud Backend**: `BACKEND_URL=https://baserun-backend-gamma.vercel.app`
 - **Local machine (macOS/Desktop/Web)**: `BACKEND_URL=http://127.0.0.1:8000`
 - **Android Emulator**: `BACKEND_URL=http://10.0.2.2:8000`
@@ -101,7 +78,9 @@ ENVIRONMENT=production
 - **Physical Device / Local Wi-Fi**: `BACKEND_URL=http://192.168.1.120:8000`
 
 ### Dynamic Changeability in Dart:
+
 You can also change or override the URL at runtime in Dart:
+
 ```dart
 // Change URL dynamically anywhere in the app
 ApiConfig.setBaseUrl('https://api.yourbaserun.com');
@@ -117,12 +96,11 @@ ApiConfig.setEnvironment(Environment.androidEmulator);
 The SDK manages authentication tokens via `ApiConfig.tokenStore` and attaches `Authorization: Bearer <token>` automatically on all `auth: bearer` endpoints.
 
 ```dart
-import 'package:run_to_claim/api/api_config.dart';
-import 'package:run_to_claim/models/enums.dart';
-import 'package:run_to_claim/models/login_request.dart';
-import 'package:run_to_claim/models/update_identity_request.dart';
-import 'package:run_to_claim/services/auth_service.dart';
-import 'package:run_to_claim/services/users_service.dart';
+import 'package:run_to_claim/data/api/api_config.dart';
+import 'package:run_to_claim/data/models/login_request.dart';
+import 'package:run_to_claim/data/models/update_identity_request.dart';
+import 'package:run_to_claim/data/services/auth_service.dart';
+import 'package:run_to_claim/data/services/users_service.dart';
 
 Future<void> main() async {
   // 1. Initialize configuration from .env
@@ -161,7 +139,7 @@ Future<void> main() async {
 
 ---
 
-## 3. Engineering Highlights
+## 4. Engineering Highlights
 
 1. **Alias Redirect Map**: `/auth/login` and `/auth/register` are resolved transparently to `/api/v1/bases/login` and `/api/v1/bases/register`.
 2. **Hex Color Validation**: `UsersService.updateIdentity` asserts `#RRGGBB` hex color format prior to dispatch, throwing `ApiException(statusCode: 400, code: 'validation_error')` on malformed inputs.
@@ -178,9 +156,10 @@ Future<void> main() async {
 
 ---
 
-## 4. Running Tests
+## 5. Running Tests
 
-Run the complete unit test suite covering all services, serialization, validation, and 401 unauthenticated flows:
+Run the unit and widget tests (services, run tracking, and end-to-end screen
+flows against an in-memory fake backend built from real API responses):
 
 ```bash
 flutter test

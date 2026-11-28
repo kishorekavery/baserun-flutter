@@ -2,17 +2,18 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:run_to_claim/api/api_client.dart';
-import 'package:run_to_claim/api/api_config.dart';
-import 'package:run_to_claim/models/enums.dart';
-import 'package:run_to_claim/models/login_request.dart';
-import 'package:run_to_claim/models/register_request.dart';
-import 'package:run_to_claim/models/social_login_request.dart';
-import 'package:run_to_claim/services/auth_service.dart';
+import 'package:run_to_claim/data/api/api_client.dart';
+import 'package:run_to_claim/data/api/api_config.dart';
+import 'package:run_to_claim/data/models/enums.dart';
+import 'package:run_to_claim/data/models/login_request.dart';
+import 'package:run_to_claim/data/models/register_request.dart';
+import 'package:run_to_claim/data/models/social_login_request.dart';
+import 'package:run_to_claim/data/services/auth_service.dart';
 
 void main() {
   group('AuthService Tests', () {
-    test('login aliases /auth/login to /api/v1/bases/login and stores token', () async {
+    test('login aliases /auth/login to /api/v1/bases/login and stores token',
+        () async {
       late Uri capturedUri;
       late Map<String, dynamic> capturedBody;
 
@@ -53,7 +54,9 @@ void main() {
       expect(storedToken, 'jwt_access_token_123');
     });
 
-    test('register aliases /auth/register to /api/v1/bases/register and stores token', () async {
+    test(
+        'register aliases /auth/register to /api/v1/bases/register and stores token',
+        () async {
       late Uri capturedUri;
       late Map<String, dynamic> capturedBody;
 
@@ -134,7 +137,8 @@ void main() {
 
       final tokenStore = InMemoryTokenStore();
       ApiConfig.setTokenStore(tokenStore);
-      final auth = AuthService(client: ApiClient(httpClient: mockClient, tokenStore: tokenStore));
+      final auth = AuthService(
+          client: ApiClient(httpClient: mockClient, tokenStore: tokenStore));
 
       final res = await auth.socialLogin(const SocialLoginRequest(
         provider: SocialProvider.google,
@@ -165,7 +169,8 @@ void main() {
           username: 'wrong_user',
           password: 'bad_password',
         )),
-        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 401)),
+        throwsA(
+            isA<ApiException>().having((e) => e.statusCode, 'statusCode', 401)),
       );
     });
   });

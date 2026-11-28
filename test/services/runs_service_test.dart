@@ -2,15 +2,17 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:run_to_claim/api/api_client.dart';
-import 'package:run_to_claim/models/finish_run_request.dart';
-import 'package:run_to_claim/models/gps_point.dart';
-import 'package:run_to_claim/models/start_run_request.dart';
-import 'package:run_to_claim/services/runs_service.dart';
+import 'package:run_to_claim/data/api/api_client.dart';
+import 'package:run_to_claim/data/api/api_config.dart';
+import 'package:run_to_claim/data/models/finish_run_request.dart';
+import 'package:run_to_claim/data/models/gps_point.dart';
+import 'package:run_to_claim/data/models/start_run_request.dart';
+import 'package:run_to_claim/data/services/runs_service.dart';
 
 void main() {
   group('RunsService Tests', () {
-    test('startRun sends POST /api/v1/runs/start and returns StartRunResponse', () async {
+    test('startRun sends POST /api/v1/runs/start and returns StartRunResponse',
+        () async {
       late Uri capturedUri;
       late Map<String, dynamic> capturedBody;
 
@@ -44,7 +46,9 @@ void main() {
       expect(res.status, 'in_progress');
     });
 
-    test('postTelemetry serializes List<GpsPoint> to {"points": [...]} and sends POST /api/v1/runs/{id}/telemetry', () async {
+    test(
+        'postTelemetry serializes List<GpsPoint> to {"points": [...]} and sends POST /api/v1/runs/{id}/telemetry',
+        () async {
       late Uri capturedUri;
       late Map<String, dynamic> capturedBody;
 
@@ -140,10 +144,13 @@ void main() {
       expect(res.status, 'in_progress');
     });
 
-    test('getLiveRunStats sends GET /api/v1/runs/{id}/live and parses stats', () async {
+    test('getLiveRunStats sends GET /api/v1/runs/{id}/live and parses stats',
+        () async {
       late Uri capturedUri;
+      String? capturedAuth;
       final mockClient = MockClient((request) async {
         capturedUri = request.url;
+        capturedAuth = request.headers['Authorization'];
         return http.Response(
           jsonEncode({
             'activity_id': 'act_run_123',
@@ -160,16 +167,23 @@ void main() {
         );
       });
 
-      final service = RunsService(client: ApiClient(httpClient: mockClient));
+      final service = RunsService(
+        client: ApiClient(
+          httpClient: mockClient,
+          tokenStore: InMemoryTokenStore('owner_token'),
+        ),
+      );
       final res = await service.getLiveRunStats('act_run_123');
 
       expect(capturedUri.path, '/api/v1/runs/act_run_123/live');
+      expect(capturedAuth, 'Bearer owner_token');
       expect(res.distanceKm, 5.21);
       expect(res.durationFormatted, '32:18');
       expect(res.pointsCount, 142);
     });
 
-    test('finishRun sends POST /api/v1/runs/{id}/finish with FinishRunRequest', () async {
+    test('finishRun sends POST /api/v1/runs/{id}/finish with FinishRunRequest',
+        () async {
       late Uri capturedUri;
       late Map<String, dynamic> capturedBody;
 
@@ -216,8 +230,10 @@ void main() {
 
     test('getRunSummary sends GET /api/v1/runs/{id}/summary', () async {
       late Uri capturedUri;
+      String? capturedAuth;
       final mockClient = MockClient((request) async {
         capturedUri = request.url;
+        capturedAuth = request.headers['Authorization'];
         return http.Response(
           jsonEncode({
             'activity_id': 'act_run_123',
@@ -239,44 +255,17 @@ void main() {
         );
       });
 
-      final service = RunsService(client: ApiClient(httpClient: mockClient));
+      final service = RunsService(
+        client: ApiClient(
+          httpClient: mockClient,
+          tokenStore: InMemoryTokenStore('owner_token'),
+        ),
+      );
       final res = await service.getRunSummary('act_run_123');
 
       expect(capturedUri.path, '/api/v1/runs/act_run_123/summary');
+      expect(capturedAuth, 'Bearer owner_token');
       expect(res.title, 'Marina Beach Loop');
-    });
-
-    test('getActivityTelemetry sends GET /api/v1/bases/telemetry/{id}', () async {
-      late Uri capturedUri;
-      final mockClient = MockClient((request) async {
-        capturedUri = request.url;
-        return http.Response(
-          jsonEncode({
-            'activity_id': 'act_run_123',
-            'user_id': '1',
-            'total_points': 1,
-            'points': [
-              {
-                'latitude': 13.0827,
-                'longitude': 80.2707,
-                'altitude': 10.0,
-                'speed': 3.0,
-                'accuracy': 4.0,
-                'timestamp': '2026-10-19T06:00:00Z',
-              }
-            ],
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      });
-
-      final service = RunsService(client: ApiClient(httpClient: mockClient));
-      final res = await service.getActivityTelemetry('act_run_123');
-
-      expect(capturedUri.path, '/api/v1/bases/telemetry/act_run_123');
-      expect(res.totalPoints, 1);
-      expect(res.points.first.latitude, 13.0827);
     });
   });
 }
